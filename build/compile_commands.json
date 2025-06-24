@@ -1,0 +1,14 @@
+[
+{
+  "directory": "/Users/antoniocicchella/Programs/Codes/C++/NT_V_3_0/build",
+  "command": "/usr/bin/clang++  -I/Users/antoniocicchella/Programs/Codes/C++/NT_V_3_0/NT_V_3_0 -I/Users/antoniocicchella/Programs/Codes/C++/NT_V_3_0/library -isystem /opt/homebrew/Cellar/open-mpi/5.0.6/include -isystem /opt/homebrew/Cellar/gsl/2.8/include -g -std=gnu++2b -arch arm64 -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX15.5.sdk -o CMakeFiles/MyProject.dir/main.cpp.o -c /Users/antoniocicchella/Programs/Codes/C++/NT_V_3_0/main.cpp",
+  "file": "/Users/antoniocicchella/Programs/Codes/C++/NT_V_3_0/main.cpp",
+  "output": "CMakeFiles/MyProject.dir/main.cpp.o"
+},
+{
+  "directory": "/Users/antoniocicchella/Programs/Codes/C++/NT_V_3_0/build",
+  "command": "/usr/bin/clang++  -I/Users/antoniocicchella/Programs/Codes/C++/NT_V_3_0/NT_V_3_0 -I/Users/antoniocicchella/Programs/Codes/C++/NT_V_3_0/library -isystem /opt/homebrew/Cellar/open-mpi/5.0.6/include -isystem /opt/homebrew/Cellar/gsl/2.8/include -g -std=gnu++2b -arch arm64 -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX15.5.sdk -o CMakeFiles/MyProject2.dir/main2.cpp.o -c /Users/antoniocicchella/Programs/Codes/C++/NT_V_3_0/main2.cpp",
+  "file": "/Users/antoniocicchella/Programs/Codes/C++/NT_V_3_0/main2.cpp",
+  "output": "CMakeFiles/MyProject2.dir/main2.cpp.o"
+}
+]
