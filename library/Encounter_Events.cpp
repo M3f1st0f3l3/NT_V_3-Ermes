@@ -20,9 +20,9 @@ void initial_conditions(std::array<double, 3> &position, std::array<double, 3> &
 
     if (initial_position[0] == 0)
     {
-        director_cosines[0] = 1;
-        director_cosines[1] = 0;
-        director_cosines[2] = 0;
+        director_cosines[0] = 1.0;
+        director_cosines[1] = 0.0;
+        director_cosines[2] = 0.0;
     }
 
     if (initial_position[0] != 0)
@@ -35,6 +35,7 @@ void initial_conditions(std::array<double, 3> &position, std::array<double, 3> &
     }
 }
 
+//maybe I will no longer use this function and I will delete it later
 void Packet_init(double &packet, double N_incidents)
 {
     double ongoing_packet = 0.0;
@@ -149,7 +150,7 @@ bool Geometry_Checking(double &N_leaked, double &fraction_of_N_incidents, const 
         if (xsi[0] > 1 || xsi[0] < 0 || xsi[1] > 1)
         {
 
-            N_leaked = N_leaked + packet;
+            N_leaked += packet*N_incidents ;
             if (N_leaked > N_incidents + 1)
             {
                 std::cerr << "Problem, the number of leaked neutrons is greater than the one of incident ones \n";
@@ -165,9 +166,8 @@ bool Geometry_Checking(double &N_leaked, double &fraction_of_N_incidents, const 
             }
             else
             {
-                fraction_of_N_incidents = fraction_of_N_incidents + packet;
+                fraction_of_N_incidents += packet*N_incidents ;
                 initial_conditions(position, initial_position, director_cosines, E_residual, Energy, rng);
-                Packet_init(packet, N_incidents);
             }
 
             return 1 ;
@@ -208,6 +208,8 @@ bool Geometry_Checking(double &N_leaked, double &fraction_of_N_incidents, const 
 
     }
 
+    //To add the spherical geometry case. I need to implement the calculation I made by hand
+
     return 0 ;
 }
 
@@ -216,7 +218,7 @@ void Encounters_w(double &N_el, double &N_abs, double &N_fis, double &N_bank, do
 
     size_t index, second_index;
     size_t size = Encounter_Intervals.size();
-
+    //From here on
     for (size_t i = 0; i < (size - 1); i++)
     {
         if (in_range(random, Encounter_Intervals[i], Encounter_Intervals[i + 1]))
@@ -249,16 +251,16 @@ void Encounters_w(double &N_el, double &N_abs, double &N_fis, double &N_bank, do
         P_fis = Probability_Matrix(second_index, 1);
         P_abs = Probability_Matrix(second_index, 2);
     }
-
+    //To here. It can be encapsulated in a function
     double total_captured = packet * (P_fis + P_abs);
     double total_absorbed = packet * P_abs;
     double total_fissions = packet * P_fis;
 
-    N_fis = N_fis + total_fissions;
-    N_abs = N_abs + total_absorbed;
-    fraction_of_N_incidents += total_captured;
+    N_fis += N_incidents*total_fissions;
+    N_abs += N_incidents*total_absorbed;
+    fraction_of_N_incidents += N_incidents*total_captured;
 
-    Exhausted_Nuclei[index] += total_captured;
+    Exhausted_Nuclei[index] += N_incidents*total_captured;
 
     for (size_t i = 0; i < neutron_number.size(); i++)
     {
@@ -267,13 +269,15 @@ void Encounters_w(double &N_el, double &N_abs, double &N_fis, double &N_bank, do
         double next_mass_number = mass_number[index] + 1 ;
         if (neutron_number[i] == next_neutron_number && mass_number[i] == next_mass_number)
         {
-            New_Nuclei_Produced[i] += total_absorbed;
+            New_Nuclei_Produced[i] += N_incidents*total_absorbed;
 
             break;
         }
     }
 
     double mean_neutrons;
+    //Here I should be able to replace this two conditiosn only with one, 
+    //related to the number of fissions. Indeed, if total_fissions == 0.0 this should work
     if (mass_number[index] != 16 && mass_number[index] != 234)
     {
         mean_neutrons = Neutron_Yield(E_residual, index);
@@ -283,7 +287,7 @@ void Encounters_w(double &N_el, double &N_abs, double &N_fis, double &N_bank, do
         mean_neutrons = 0.0;
     }
 
-    double Neutrons_produced = total_fissions * mean_neutrons;
+    double Neutrons_produced = N_incidents * total_fissions * mean_neutrons;
     packet = packet * P_el;
 
     if (Neutrons_produced >= 1)
@@ -293,7 +297,7 @@ void Encounters_w(double &N_el, double &N_abs, double &N_fis, double &N_bank, do
 
     
 
-    if (packet > 1)
+    if (packet >= 0.001)
     {
 
         found_director_cosines(director_cosines, rng);
@@ -303,26 +307,9 @@ void Encounters_w(double &N_el, double &N_abs, double &N_fis, double &N_bank, do
             E_residual = E_residual * (1 - fraction(mass_number[index]));
         }
     }
-    else if (packet <= 1)
+    else if (packet < 0.001)
     {
-
-        double approx_value = round(packet);
-
-       /*if (approx_value == 1 && N_incidents > 1)
-        {
-            N_bank++;
-            Packet_init(packet, N_bank);  maybe this event can give problems with the counter 
-            initial_conditions(position, initial_position, director_cosines, E_residual, Energy);
-        } */
-        if (approx_value == 0 && N_incidents > 1)
-        {
-            fraction_of_N_incidents = N_incidents;
-            packet = approx_value;
-        }
-        else if (packet < 0.1 && N_incidents <= 1)
-        {
-            fraction_of_N_incidents = N_incidents;
-            packet = approx_value;
-        }
+	fraction_of_N_incidents = N_incidents ;
+	packet = 0.0 ;
     }
 }

@@ -21,8 +21,8 @@
 #include <gsl/gsl_rng.h>
 
 //I write everything in terms of a sum to take trace of all the changes I've made for the geometry of the system
-constexpr double little_side = 40.0; // assumin this is the radius in cylindrical coordinates
-constexpr double side = 90 ;
+constexpr double little_side = 10.0; // assumin this is the radius in cylindrical coordinates
+constexpr double side = 20 ;
 constexpr int shape = 1;
 constexpr double Th232_density = 11.724; //g/cm^3
 constexpr double O_2Th232_density = 9.7; //g/cm^3
@@ -98,9 +98,17 @@ void Neutron_Transport_w(double N_incidents, double Energy, std::array <double, 
   std::string ending = "X_sections.txt";
 
   // Now I'm working on the packets
-  double packet ;
+  // Here the idea is that the neutrons are moving inside the target
+  // as a packet, which have initially a unitary weight.
+  // Since now, I imposed packet=N_incident, but this is highly 
+  // inconvenient memory side, because when N_incident is a big number
+  // e.g. N_incident > 1e12, you will have two big numbers and will have to work with them.
+  // So i will try starting from packet = 1.0 and upgrade each time it's value.
+  // The maining neutrons in the packet will be N_res = packet_el * N_incident
+  // and so on. 
+  double packet = 1.0;
 
-  Packet_init( packet, N_incidents ) ;
+  //Packet_init( packet, N_incidents ) ; I'm just trying another way
 
   double E_residual ;
   std::array <double, 3> position{} ;
@@ -191,6 +199,7 @@ void Neutron_Transport_w(double N_incidents, double Energy, std::array <double, 
     std::vector<double> Encounter_Intervals;
     double initializer = 0;
     Encounter_Intervals.emplace_back(0);
+
     for (int i = 0; i < Encounter_Probability.size(); i++) {
       initializer = initializer + Encounter_Probability[i];
       outputFile_5 << initializer << " " ;
@@ -214,6 +223,7 @@ void Neutron_Transport_w(double N_incidents, double Energy, std::array <double, 
         position[0] = position[0] + lambda*director_cosines[0]; //x
         position[1] = position[1] + lambda*director_cosines[1]; //y
         position[2] = position[2] + lambda*director_cosines[2]; //z
+	//I can generalize this with a function (note of 27-06-25)
         //std::cout << "x = " << position[0] << " " << "y = " << position[1] << " "<< "z = " << position[2] << "\n";
 
         //Defining the normalized variables which tells if my packet are in or out the target
@@ -222,10 +232,10 @@ void Neutron_Transport_w(double N_incidents, double Energy, std::array <double, 
         xsi[0] = position[0]/side ;
         xsi[1] = sqrt( pow(position[1], 2) + pow(position[2], 2) )/little_side ;
         std::string form = "Cylindrical" ;
- 
-        if( Geometry_Checking( N_leaked, fraction_of_N_incidents, N_incidents, packet, E_residual, Energy, initial_position, position, director_cosines, xsi, form, rng ) ){
-          
-        } else if ( xsi[0] >= 0 && xsi[0] <= 1 && xsi[2] <= 1 && N_leaked != N_incidents && Geometry_Checking( N_leaked, fraction_of_N_incidents, N_incidents, packet, E_residual, Energy, initial_position, position, director_cosines, xsi, form, rng ) == false )
+	xsi[2] = 0.0 ; //Is not used in this case, because we are in cylindrical geometry
+		       //Only two parameters are needed
+	bool geometric_condition = Geometry_Checking( N_leaked, fraction_of_N_incidents, N_incidents, packet, E_residual, Energy, initial_position, position, director_cosines, xsi, form, rng ) ;
+	if ( geometric_condition == 0 && N_leaked != N_incidents && Geometry_Checking( N_leaked, fraction_of_N_incidents, N_incidents, packet, E_residual, Energy, initial_position, position, director_cosines, xsi, form, rng ) == false )
         {
 
           double eta_1 = gsl_rng_uniform(rng) ;

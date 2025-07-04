@@ -1,8 +1,11 @@
 #!/bin/bash
- /Applications/CLion.app/Contents/bin/cmake/mac/aarch64/bin/cmake --build /Users/antoniocicchella/Programs/Codes/C++/NT_V_2/cmake-build-debug --target MyProject -j 6
- /Applications/CLion.app/Contents/bin/cmake/mac/aarch64/bin/cmake --build /Users/antoniocicchella/Programs/Codes/C++/NT_V_2/cmake-build-debug --target MyProject2 -j 6
- g++ -std=c++17 runner_test.cpp -o runner_test
- ./runner_test
+ /opt/homebrew/bin/cmake --build build/ --config Debug --target all -j 14
+ rm To_delete_later
+ rm criticality_of_process
+ g++ -std=c++17 run.cpp -o run
+ ./run
  mv decay_data results
  mv Iteration_data results
-
+ cp log results
+ cp output.txt results
+ cp criticality_of_process results

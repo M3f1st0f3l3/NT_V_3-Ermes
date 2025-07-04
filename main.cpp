@@ -94,9 +94,9 @@ int main(int argc, char **argv) {
   decay_const_array(Half_Lifes, Decay_Constants);
 
   //------- Initial conditions of the beam  -------//
-  double radius = 10.0; // in cm
+  double radius = 1.0; // in cm
   double Area = acos(-1) * radius * radius;
-  double Energy = 18e6; // eV
+  double Energy = 1e6; // eV
   // double low_energy_days = 100 ;
   double one_year_in_days = 365; // suppose a very longrun
   // Uncomment the next lines of code if you want a
@@ -115,7 +115,7 @@ int main(int argc, char **argv) {
   else if( Energy < 1e6) { critical = 1.1e16; }*/
   // double overcritical = 0.5 ; //This value shows how much under or above the
   // critical value one is
-  double N = 1e12 * Area; // Neutrons per time inciding on the target
+  double N = 1e6 * Area; // Neutrons per time inciding on the target
 
   std::chrono::time_point<std::chrono::steady_clock> start =
       std::chrono::steady_clock::now();

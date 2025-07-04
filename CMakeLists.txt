@@ -6,7 +6,6 @@ find_package(MPI REQUIRED)
 find_package(GSL REQUIRED)
 
 include_directories(
-        NT_V_3_0/
         library
         ${MPI_INCLUDE_PATH}
         ${gsl}
@@ -15,7 +14,7 @@ include_directories(
 
 
 #includes all the .cpp files in my library directory
-file(GLOB LIBRARY_SOURCES NT_V_3_0/library/*.cpp)
+file(GLOB LIBRARY_SOURCES library/*.cpp)
 
 set(SOURCES
         main.cpp

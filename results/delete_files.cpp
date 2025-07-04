@@ -22,8 +22,9 @@ int main(){
 	    }
 	}
 
-  std::string file_to_delete = "Positions/Position_of_fissions_" ;
-  size_t time_steps_length = 10 ;
+  	 
+  	remove("Positions/*");
+  /*size_t time_steps_length = 10 ;
   size_t length = max_iteration * time_steps_length ;
   std::cout << "Length: " << length << std::endl ;
 
@@ -33,7 +34,7 @@ int main(){
 	            // Attempt to delete the file
                   if (std::remove(to_delete.c_str()) == 0) {
 
-                       std::cout << "File deleted successfully.\n";
+     	                std::cout << "File deleted successfully.\n";
 
                    } else {
 
@@ -42,9 +43,9 @@ int main(){
 
 	       }
 	}
+	
 
-
-	/*for(size_t i = 0 ; i < 500; i++){
+	*for(size_t i = 0 ; i < 500; i++){
 		
                for(size_t j = 0 ; j <= 10  ; j++ ){
 		               std::string to_delete = file_to_delete + std::to_string(i) + "_" + std::to_string(j) + "_red" ;
