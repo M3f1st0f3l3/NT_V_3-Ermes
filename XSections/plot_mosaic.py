@@ -28,21 +28,6 @@ for i in files:
 figure = plt.figure(layout='constrained')
 ax_array = figure.subplots(5,3, squeeze=False)
 
-"""ax_array[0,0].plot(energies[0], cross_sections[0])
-ax_array[0,1].plot(energies[1], cross_sections[1])
-ax_array[0,2].plot(energies[2], cross_sections[2])
-ax_array[1,0].plot(energies[3], cross_sections[3])
-ax_array[1,1].plot(energies[4], cross_sections[4])
-ax_array[1,2].plot(energies[5], cross_sections[5])
-ax_array[2,0].plot(energies[6], cross_sections[6])
-ax_array[2,1].plot(energies[7], cross_sections[7])
-ax_array[2,2].plot(energies[8], cross_sections[8])
-ax_array[3,0].plot(energies[9], cross_sections[9])
-ax_array[3,1].plot(energies[10], cross_sections[10])
-ax_array[3,2].plot(energies[11], cross_sections[11])
-ax_array[4,0].plot(energies[12], cross_sections[12])
-ax_array[4,1].plot(energies[13], cross_sections[13])
-ax_array[4,2].plot(energies[14], cross_sections[14])"""
 
 # Loop over subplots to plot and set logarithmic scale
 for idx, ax in enumerate(ax_array.flat):

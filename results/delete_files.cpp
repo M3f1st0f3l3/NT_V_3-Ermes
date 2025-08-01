@@ -75,6 +75,7 @@ int main(){
 	remove("Positions") ;
 	remove("production_rate_data") ;
 	remove("criticality_of_process") ;
+	remove("printed_matrix") ;
 
 	return 0;
 }

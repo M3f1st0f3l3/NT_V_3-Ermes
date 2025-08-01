@@ -175,6 +175,10 @@ int main(int argc, char **argv) {
       // greater or lower The original I evaluated is of 27days
       double five_yrs_in_days = 5 * 365;
       double new_time;
+
+      // The idea behind this block is that after five years one has so much 
+      // 233U that the probability to hit it is much larger than the one of
+      // hitting 233Pa
       if (first_beam_time_in_days <= five_yrs_in_days) {
         new_time = first_beam_time_in_days + 30;
       } else if (first_beam_time_in_days > five_yrs_in_days) {

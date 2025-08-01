@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-x = np.loadtxt('/Users/antoniocicchella/Programs/Codes/C++/NT_V_2_2/XSections/reaction_rates_233U_to_233Th')
+x = np.loadtxt('reaction_rates_233U_to_233Th')
 rate = x[:, 0]
 reference_energies = x[:, 1]
 second_rate = x[:, 2]
