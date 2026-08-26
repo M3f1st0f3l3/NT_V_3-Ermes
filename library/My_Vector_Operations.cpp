@@ -7,8 +7,9 @@
 #include <vector>
 #include <string>
 #include <fstream>
+#include "constants.h"
 
-#define PI acos(-1)
+// #define PI acos(-1)
 
 void index_from_vectors(const std::vector<double>& mean_neutrons, std::vector<double>& index, const double Neutrons_from_fissions ) {
     int i = 0 ;

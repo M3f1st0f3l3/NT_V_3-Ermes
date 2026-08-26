@@ -3,6 +3,8 @@
 #include <DATA.h>
 #include <Decay_chain.h>
 #include <NT_functions.h>
+#include <NeutronYieldManager.h>
+#include <constants.h>
 #include <array>
 #include <chrono>
 #include <cstdlib>
@@ -13,7 +15,7 @@
 #include <mpi.h>
 #include <string>
 
-#define day_in_seconds 86400.0
+// #define day_in_seconds 86400.0
 
 int main(int argc, char **argv) {
 
@@ -36,6 +38,9 @@ int main(int argc, char **argv) {
 
   // Loading the cross sections
   DATA = X_Sec_manager::getInstance().getXsec();
+
+  // Loading the neutron yields once, before entering the transport loops
+  NEUTRON_YIELD_DATA = NeutronYieldManager::getInstance().getYieldData();
 
   std::array<double, 3> initial_position = {
       0,
@@ -83,22 +88,22 @@ int main(int argc, char **argv) {
   Half_Lifes[0] = 21.83 * 60;
   Half_Lifes[1] = 26.975 * day_in_seconds;
   // int size = 5 ;
-  double interval_length = 1;
+  // double interval_length = 1;
   std::vector<double> N_0(2, 0);
 
-  N_0[0] = New_Nuclei_Produced[1];
-  N_0[1] = New_Nuclei_Produced[2];
+  N_0[0] = New_Nuclei_Produced[2];
+  N_0[1] = New_Nuclei_Produced[3];
 
   std::vector<double> Decay_Constants(2);
 
   decay_const_array(Half_Lifes, Decay_Constants);
 
   //------- Initial conditions of the beam  -------//
-  double radius = 1.0; // in cm
-  double Area = acos(-1) * radius * radius;
-  double Energy = 1e6; // eV
+  double radius = nt_beam_radius_cm(); // in cm
+  double Area = PI * radius * radius;
+  double Energy = nt_beam_energy_ev(); // eV
   // double low_energy_days = 100 ;
-  double one_year_in_days = 365; // suppose a very longrun
+  // double one_year_in_days = 365; // suppose a very longrun
   // Uncomment the next lines of code if you want a
   //  Run with a mixed approach, supposing to have a good control on the
   //  beam energy thanks to a moderator.
@@ -115,7 +120,7 @@ int main(int argc, char **argv) {
   else if( Energy < 1e6) { critical = 1.1e16; }*/
   // double overcritical = 0.5 ; //This value shows how much under or above the
   // critical value one is
-  double N = 1e6 * Area; // Neutrons per time inciding on the target
+  double N = nt_particles_per_second(Area); // Neutrons per second inciding on the target
 
   std::chrono::time_point<std::chrono::steady_clock> start =
       std::chrono::steady_clock::now();
@@ -131,7 +136,7 @@ int main(int argc, char **argv) {
   bool event_notification = true;
   if (event_notification == true) {
     Beam_on_Target(N, time_counter, initial_time, first_beam_time, Energy,
-                   interval_length, WORLD_rank, initial_position,
+                   WORLD_rank, initial_position,
                    Decay_Constants, New_Nuclei_Produced, Exhausted_Nuclei,
                    Iteration, Primary_or_Secondary, N_0, rng);
     event_notification = false;
@@ -168,12 +173,12 @@ int main(int argc, char **argv) {
       }
       // new_time is the time the next run has to take as final time for the
       // beam time
-      std::cout << "The number of incident neutrons each dt was: " << N
-                << std::endl;
+      std::cout << "The number of incident neutrons each dt was: "
+                << N * (days_in_seconds / nt_interval_length()) << std::endl;
       double first_beam_time_in_days = first_beam_time / day_in_seconds;
       // I'm gonna try different wait time in order to make the beam time
       // greater or lower The original I evaluated is of 27days
-      double five_yrs_in_days = 5 * 365;
+      // double five_yrs_in_days = 5 * 365;
       double new_time;
 
       // The idea behind this block is that after five years one has so much 
@@ -181,9 +186,9 @@ int main(int argc, char **argv) {
       // hitting 233Pa
       if (first_beam_time_in_days <= five_yrs_in_days) {
         new_time = first_beam_time_in_days + 30;
-      } else if (first_beam_time_in_days > five_yrs_in_days) {
+      }/* else if (first_beam_time_in_days > five_yrs_in_days) {
         new_time = first_beam_time_in_days + 20;
-      }
+      }*/
       outputfile << first_beam_time_in_days << " " << new_time << std::endl;
       for (size_t i = 0; i < 6; i++) {
         outputfile << New_Nuclei_Produced[i] << " ";
@@ -214,6 +219,7 @@ int main(int argc, char **argv) {
   delete[] data_to_read; // Free the array of pointers
 
   DATA.clear();
+  NEUTRON_YIELD_DATA = {};
   gsl_rng_free(rng);
   MPI_Finalize();
 

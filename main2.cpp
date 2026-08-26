@@ -3,11 +3,12 @@
      #include <Decay_chain.h>
      #include <Beam_and_Wait.h>
      #include <NT_functions.h>
+     #include <constants.h>
      #include <chrono>
      #include <string>
      #include <fstream>
 
-     #define day_in_seconds 86400.0
+     // #define day_in_seconds 86400.0
 
 int main( int argc, char** argv ) {
 
@@ -41,7 +42,7 @@ int main( int argc, char** argv ) {
      double initial_time_days = data_to_read[0][6] ;
      double final_time_days = data_to_read[0][7] ;
      //--- Convert the time in seconds --- //
-     double initial_time_sec = initial_time_days*day_in_seconds - day_in_seconds ;
+     double initial_time_sec = initial_time_days*day_in_seconds - day_in_seconds/nt_interval_length() ;
      double final_time_sec = final_time_days*day_in_seconds ;
 
      //---- Initialize condition for radioactive decay ----//
@@ -52,11 +53,10 @@ int main( int argc, char** argv ) {
      std::vector <double> decay_constants(2) ;
      decay_const_array( half_lifes, decay_constants ) ;
 
-     int interval_length = 1 ;
 
      std::chrono::time_point<std::chrono::steady_clock> start = std::chrono::steady_clock::now() ;
 
-     Wait_T( interval_length, initial_time_sec, final_time_sec, Exhausted_Nuclei, New_Nuclei_Produced, decay_constants, WORLD_rank ) ;
+     Wait_T(initial_time_sec, final_time_sec, Exhausted_Nuclei, New_Nuclei_Produced, decay_constants, WORLD_rank ) ;
 
      if( WORLD_rank == 2 ) {
           
@@ -64,7 +64,7 @@ int main( int argc, char** argv ) {
           std::ofstream output_File( output, std::ios::trunc ) ;
           double new_initial_time = final_time_days ;
           double new_final_time ;
-          double five_yrs_in_days = 5*365 ;
+          // double five_yrs_in_days = 5*365 ;
           if( final_time_days <= five_yrs_in_days ){
                new_final_time = new_initial_time + 10 ;
           } else if( final_time_days > five_yrs_in_days ){

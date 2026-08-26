@@ -146,43 +146,7 @@ int random_in_range( double  N ) {
     // NOLINT(*-narrowing-conversions)
 
 } 
-//Old_version
-/* double cross_section_from_file( std::string &filename , double Energy_reference, gsl_rng* rng ) {
-  
-  std::fstream inputfile(filename) ;
-  if (!inputfile.is_open()) {
-    std::cerr << "Error: Could not open file " << filename << std::endl;
-    return -1;  // Return an error value or handle as needed -> breaks the call
-  }
-  std:: string header ;
-  std::getline(inputfile, header) ;
-  double X_section = -0.1 ;
 
-  //int rows = Number_of_rows(filename) ;
-  //int i = 0 ;
-  std::string line ;
-  while( std::getline(inputfile, line) ){
-    std::stringstream ss(line) ;
-    //Notice: dummy_1 = Energy(eV), dummy_2 = cross section (b) and dummy_3 = error on cross section (b)
-    double dummy_1, dummy_2, dummy_3 ;
-    if( ss >> dummy_1 >> dummy_2 >> dummy_3 ){
-        double to_compare = abs(dummy_1 - Energy_reference)/Energy_reference ;
-        //Use different precision because sometimes the values I can extract the values more precisely, some other not
-        if( to_compare < 0.1  && dummy_1 >= Energy_reference ) {
-          while( X_section < 0.0 ) {
-            X_section = ac_box_muller( dummy_2, dummy_3, rng ) ;
-          }
-          return X_section ;
-
-        }
-    }
-  }
-  if(X_section <= 0.0 ) {
-    return 0.0 ;
-  }
-
-  return X_section ;
-} */
 void fill_vector_from_file (std::vector<std::tuple <double, double, double> >& data , std::string filename){
   std::ifstream FILENAME(filename) ;
   std::string header ;
@@ -202,13 +166,13 @@ void fill_vector_from_file (std::vector<std::tuple <double, double, double> >& d
 
 void fill_cases_file( std::vector<std::string>& files){
 
-  std::string path = "/Users/antoniocicchella/Programs/Codes/C++/NT_V_2_2/XSections/" ;
+  std::string path = "XSections/" ;
   std::array <std::string, 5> Elements = {
-      "Up_232Th_", "Up_233Th_", "Up_233Pa_", "Up_233U_", "Up_16o_"
+      "Up_16o_", "Up_232Th_", "Up_233Th_", "Up_233Pa_", "Up_233U_" 
   } ;
   std::string ending = "_X_sections.txt" ;
-  std::array <std::string, 3> cases = {
-    "el", "fis", "abs"
+  std::array <std::string, 4> cases = {
+    "el", "fis", "abs", "n2n"
   } ;
 
   for( size_t j = 0; j < Elements.size(); j++){
@@ -244,14 +208,14 @@ double cross_section_from_file( std::string &filename , double Energy_reference,
       m = (sigma_j-sigma_i)/(E_j-E_i) ; // m=dy/dx
       q = sigma_i - m*E_i ; // q = sigma_i - mE_i  = sigma_j - mE_j
       sigma = m*Energy_reference + q ; 
-      delta = ((E_j - Energy_reference)/(E_j-E_i))*delta_i + ((Energy_reference-E_i)/(E_j-E_i))*delta_j ;
+      delta = (Energy_reference/std::abs(E_j-E_i))*std::sqrt(sigma_j*sigma_j*delta_i*delta_i + sigma_i*sigma_i*delta_j*delta_j) ;
       while( X_sect < 0.0 ){
         X_sect = ac_box_muller(sigma, delta, rng) ;
       }
       return X_sect ;
     }
   }
-  
+  //Double check if the cross section is less than 0, but this should not happe
   if( X_sect < 0){
     return 0 ;
   }

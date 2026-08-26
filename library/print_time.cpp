@@ -4,9 +4,10 @@
 
 #include "print_time.h"
 #include <iostream>
+#include "constants.h"
 
-#define hour_in_seconds 3600.0
-#define day_in_seconds 86400.0
+// #define hour_in_seconds 3600.0
+// #define day_in_seconds 86400.0
 //This works with the time in seconds
 
 void print_time( double &time_to_print) {

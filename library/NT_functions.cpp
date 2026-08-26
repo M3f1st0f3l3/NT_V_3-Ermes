@@ -4,13 +4,14 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include "constants.h"
 #include "NT_functions.h"
 
 // This script has the scope of storing the various function that I'm writing in order to make my core function more clear
 
-#define Avogadro_Number 6.02214076e23
-#define Boltzmann_const 8.6173332621e-5
-#define PI acos(-1)
+// #define Avogadro_Number 6.02214076e23
+// #define Boltzmann_const 8.6173332621e-5
+// #define PI acos(-1)
 
 // Function that evaluates the number of nuclei in the target
 double Number_of_targets(double target_mass, double massnumber, double abundance)
@@ -130,7 +131,7 @@ double random_cosinetheta()
 
 //To reduce symmetry outputs i will define a random sign function
 double random_sign(double eta) {
-  return cos(2*M_PI*eta)/abs(cos(2*M_PI*eta)) ;
+  return cos(2 * PI * eta) / abs(cos(2 * PI * eta)) ;
 }
 // This functions will give the value of the other two director cosines
 

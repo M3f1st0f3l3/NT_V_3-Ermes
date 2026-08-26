@@ -10,27 +10,28 @@
 #include <armadillo>
 #include <range.h>
 #include <gsl/gsl_rng.h>
+#include <print_in_file.h>
+#include <map>
+#include <Gamma.h>
+#include "constants.h"
 
-void initial_conditions(std::array<double, 3> &position, std::array<double, 3> &initial_position, std::array<double, 3> &director_cosines, double &E_residual, double Energy, gsl_rng* rng)
+// #define primary 0
+// #define secondary 1
+
+void initial_conditions(std::array<double, 3> &position, std::array<double, 3> &initial_position, std::array<double, 3> &director_cosines, double &E_residual, double Energy, gsl_rng* rng, int generation)
 {
     E_residual = Energy;
     position[0] = initial_position[0];
     position[1] = initial_position[1];
     position[2] = initial_position[2];
 
-    if (initial_position[0] == 0)
+    if ( generation == primary)
     {
         director_cosines[0] = 1.0;
         director_cosines[1] = 0.0;
         director_cosines[2] = 0.0;
-    }
-
-    if (initial_position[0] != 0)
+    } else if (generation == secondary)
     {
-        /*double coin =drand48() ;
-        director_cosines[0] = random_cosinetheta();
-        director_cosines[1] = random_costheta_y(director_cosines[0], coin);
-        director_cosines[2] = random_costheta_z(director_cosines[0], coin);*/
         found_director_cosines(director_cosines, rng);
     }
 }
@@ -43,7 +44,8 @@ void Packet_init(double &packet, double N_incidents)
     packet = ongoing_packet;
 }
 
-void Encounters_w(double &N_el, double &N_abs, double &N_fis, double &N_bank, double &packet, double &Exhausted_N, const double N_incidents, double &fraction_of_N_incidents, double &New_N, double P_fis, double P_abs, double P_el, int N, double &E_residual, double Energy, std::array<double, 3> &position, std::array<double, 3> &initial_position, std::array<double, 3> &director_cosines, const std::array<int, 6> &massnumbers, const std::array<int, 6> &Neutrons_Number, std::ofstream &file, gsl_rng* rng)
+
+void Encounters_w(double &N_el, double &N_abs, double &N_fis, double &N_bank, double &packet, double &Exhausted_N, const double N_incidents, double &fraction_of_N_incidents, double &New_N, double P_fis, double P_abs, double P_el, int N, double &E_residual, double Energy, std::array<double, 3> &position, std::array<double, 3> &initial_position, std::array<double, 3> &director_cosines, const std::array<int, 6> &massnumbers, const std::array<int, 6> &Neutrons_Number, std::ofstream &file, gsl_rng* rng, int generation)
 {
     N_fis = N_fis + packet * P_fis;
     N_abs = N_abs + packet * P_abs;
@@ -109,7 +111,7 @@ void Encounters_w(double &N_el, double &N_abs, double &N_fis, double &N_bank, do
         }
         if (E_residual <= 0.025)
         {
-            E_residual = 0.025;
+            E_residual = 0.025; //Don't allow neutron energy to go below thermal
         }
     }
 
@@ -120,7 +122,7 @@ void Encounters_w(double &N_el, double &N_abs, double &N_fis, double &N_bank, do
         {
             N_bank++;
             Packet_init(packet, N_bank);
-            initial_conditions(position, initial_position, director_cosines, E_residual, Energy, rng);
+            initial_conditions(position, initial_position, director_cosines, E_residual, Energy, rng, generation);
         }
         else if (approx_value == 0)
         {
@@ -167,7 +169,7 @@ bool Geometry_Checking(double &N_leaked, double &fraction_of_N_incidents, const 
             else
             {
                 fraction_of_N_incidents += packet*N_incidents ;
-                initial_conditions(position, initial_position, director_cosines, E_residual, Energy, rng);
+                initial_conditions(position, initial_position, director_cosines, E_residual, Energy, rng, secondary);
             }
 
             return 1 ;
@@ -176,9 +178,7 @@ bool Geometry_Checking(double &N_leaked, double &fraction_of_N_incidents, const 
 
 
 
-    }
-
-    if (geometrical_shape == "Parallelepiped")
+    } else if (geometrical_shape == "Parallelepiped")
     {
         if (xsi[0] > 1.0 || xsi[0] < 0.0 || xsi[1] > 0.5 || xsi[1] < -0.5 || xsi[2] > 0.5 || xsi[2] < -0.5)
         {
@@ -195,13 +195,12 @@ bool Geometry_Checking(double &N_leaked, double &fraction_of_N_incidents, const 
             else
             {
                 fraction_of_N_incidents = fraction_of_N_incidents + packet;
-                initial_conditions(position, initial_position, director_cosines, E_residual, Energy, rng);
+                initial_conditions(position, initial_position, director_cosines, E_residual, Energy, rng, secondary);
                 Packet_init(packet, N_incidents);
             }
             
             return 1 ;
-            // Packet_init( packet, N_incidents );
-            // packet = 0.0 ;
+
         }
 
 
@@ -213,10 +212,8 @@ bool Geometry_Checking(double &N_leaked, double &fraction_of_N_incidents, const 
     return 0 ;
 }
 
-void Encounters_w(double &N_el, double &N_abs, double &N_fis, double &N_bank, double &packet, double *&Exhausted_Nuclei, double *&New_Nuclei_Produced, double &N_incidents, double &fraction_of_N_incidents, const arma::mat &Probability_Matrix, const std::array<int, 6> neutron_number, double &E_residual, double &Energy, std::array<double, 3> &position, std::array<double, 3> &initial_position, std::array<double, 3> &director_cosines, const std::array<int, 6> mass_number, std::ofstream &file, double random, std::vector<double> Encounter_Intervals, gsl_rng* rng)
-{
-
-    size_t index, second_index;
+size_t select_index(double random, std::vector<double> Encounter_Intervals){
+    size_t index ;
     size_t size = Encounter_Intervals.size();
     //From here on
     for (size_t i = 0; i < (size - 1); i++)
@@ -227,10 +224,17 @@ void Encounters_w(double &N_el, double &N_abs, double &N_fis, double &N_bank, do
             break;
         }
     }
+    return index ;
+}
 
-    double P_abs = 0, P_fis = 0, P_el = 0;
+void Encounters_w(double &N_el, double &N_abs, double &N_fis, double &N_bank, double &packet, double *&Exhausted_Nuclei, double *&New_Nuclei_Produced, double &N_incidents, double &fraction_of_N_incidents, const arma::mat &Probability_Matrix, const std::array<int, 6> neutron_number, double &E_residual, double &Energy, std::array<double, 3> &position, std::array<double, 3> &initial_position, std::array<double, 3> &director_cosines, const std::array<int, 6> mass_number, std::ofstream &file, double random, std::vector<double> Encounter_Intervals, gsl_rng* rng)
+{
 
-    if (index == 4)
+    size_t index = select_index(random, Encounter_Intervals) ;
+
+    double P_abs = 0., P_fis = 0., P_el = 0.;
+
+    if (index == 5)
     {
         P_el = 1.0;
         P_fis = 0.0;
@@ -238,18 +242,9 @@ void Encounters_w(double &N_el, double &N_abs, double &N_fis, double &N_bank, do
     }
     else
     {
-
-        if (index == 5)
-        {
-            second_index = 4;
-        }
-        else
-        {
-            second_index = index;
-        }
-        P_el = Probability_Matrix(second_index, 0);
-        P_fis = Probability_Matrix(second_index, 1);
-        P_abs = Probability_Matrix(second_index, 2);
+        P_el = Probability_Matrix(index, 0);
+        P_fis = Probability_Matrix(index, 1);
+        P_abs = Probability_Matrix(index, 2);
     }
     //To here. It can be encapsulated in a function
     double total_captured = packet * (P_fis + P_abs);
@@ -258,7 +253,8 @@ void Encounters_w(double &N_el, double &N_abs, double &N_fis, double &N_bank, do
 
     N_fis += N_incidents*total_fissions;
     N_abs += N_incidents*total_absorbed;
-    fraction_of_N_incidents += N_incidents*total_captured;
+    fraction_of_N_incidents += N_incidents*total_captured; 
+   //Can line 231-254 be generalized more?
 
     Exhausted_Nuclei[index] += N_incidents*total_captured;
 
@@ -292,12 +288,12 @@ void Encounters_w(double &N_el, double &N_abs, double &N_fis, double &N_bank, do
 
     if (Neutrons_produced >= 1)
     {
-        file << std::setprecision(4) << position[0] << " " << position[1] << " " << position[2] << " " << Neutrons_produced << " " << E_residual << " " << mean_neutrons << " " << index << std::endl;
+        size_t precision = 4 ;
+        write_in_file(file, index, position, Neutrons_produced, E_residual, mean_neutrons ) ;
     }
 
     
-
-    if (packet >= 0.001)
+    if ( packet > 0.001 )
     {
 
         found_director_cosines(director_cosines, rng);
@@ -306,10 +302,134 @@ void Encounters_w(double &N_el, double &N_abs, double &N_fis, double &N_bank, do
         {
             E_residual = E_residual * (1 - fraction(mass_number[index]));
         }
+    } else {
+	    fraction_of_N_incidents = N_incidents ;
+	    packet = 0.0 ;
     }
-    else if (packet < 0.001)
-    {
-	fraction_of_N_incidents = N_incidents ;
-	packet = 0.0 ;
+}
+
+std::vector<double> matrix_horizontal_slice(const arma::mat Matrix, const size_t &index ){
+    std::vector<double> slice(Matrix.n_cols) ;
+    for(size_t i = 0; i < slice.size(); ++i){
+        slice[i] = Matrix(index, i) ;
     }
+    return slice ;
+
+}
+
+/*
+This function should return probabilities of having various reactions, but it has to be designed in a way that at a certain point, encountered certain nuclei, their reaction will be only the elastic scattering. This is due to the physical limitation of the simulation and for the lack of real cross section for certain reactions. So at least we suppose there's scattering. 
+*/
+
+bool admissible_mass(const Material &target, const size_t &index){
+
+    std::vector <std::pair<int, int> > mass_charge_numbers ={
+        {16,8}, {232, 90}, {233, 91}, {233, 92}
+    } ;
+    
+    size_t size = mass_charge_numbers.size() ;
+    int A_i = target.get_ithMassNumber(index) ;
+    int Z_i = target.get_ithAtomicNumber(index) ;
+    for( size_t i = 0; i < size ; i++){
+        if(A_i == mass_charge_numbers[i].first && Z_i == mass_charge_numbers[i].second) return true ;
+    }
+    return false;
+};
+
+std::vector<double> Probability_selection_from_target(const arma::mat Matrix, const Material &target, const size_t &index){
+
+    bool valid_nuclei_encountered = admissible_mass(target, index) ;
+    if( valid_nuclei_encountered){
+        return matrix_horizontal_slice(Matrix, index) ;
+    }
+    std::vector<double> std_probability = {1.0, 0.0, 0.0, 0.0} ; /* elastic, absorption, fission and n2n */
+    return std_probability ;
+
+};
+
+void transmute_target( double *&Exhausted_Nuclei, double *&New_Nuclei_Produced, const size_t &index, const Material &target, const double &absorbed_part ){
+
+    Exhausted_Nuclei[index] += absorbed_part ;
+
+    int next_neutron_number = target.get_ithNeutronNumber(index) + 1 ;
+    int next_mass_number = target.get_ithMassNumber(index) + 1 ;
+    for (size_t i = 0; i < index; ++i ){
+            int neutron_number = target.get_ithNeutronNumber(index) ;
+            int mass_number = target.get_ithMassNumber(index) ;
+            if (neutron_number == next_neutron_number && mass_number == next_mass_number)
+        {
+            New_Nuclei_Produced[i] += absorbed_part ;
+
+            break;
+        }
+    }
+}
+
+double fission_mean_neutrons(const size_t &index, const Material &target, const double &E_residual ){
+
+    if(admissible_mass(target, index)){
+
+        return Neutron_Yield(E_residual, index) ;
+
+    }
+
+    return 0.0;
+
+}
+
+
+
+void Encounter_w_V3(double &N_incidents, double &Fraction_of_N_incidents, double &packet, const Material &target, const arma::mat &Probability_Matrix, double *&Exhausted_Nuclei, double *&New_Nuclei_Produced, size_t index, double &E_residual, double &Energy, particle &n, std::ofstream &file, gsl_rng *rng) {
+
+    std::vector<double> current_Probabilities = Probability_selection_from_target(Probability_Matrix, target, index) ;
+
+    double P_el = current_Probabilities[0]; 
+    double P_abs = current_Probabilities[1];
+    double P_fis = current_Probabilities[2];
+    double P_n2n = current_Probabilities[3];
+
+    double total_captured = packet*(P_abs+P_fis+P_n2n) ;
+    double total_absorbed = packet*P_abs ;
+    double total_fissions = packet*P_fis ;
+    double total_n2n = packet*P_n2n ;
+
+    Fraction_of_N_incidents += N_incidents*total_absorbed ;
+
+    /*
+    Here i will use the function admissable mass to upgrade only certains exhausted nuclei, while updating target consistency.
+    This reduces the computational strain of the simulation, reducing also physical accuracy. But it should be a fair trade.
+    */
+   if(admissible_mass(target, index)){
+        double absorbed_part = N_incidents*total_absorbed ;
+        transmute_target( Exhausted_Nuclei, New_Nuclei_Produced, index, target, absorbed_part) ;
+   }
+
+   double FISSION_MEAN_NEUTRONS = fission_mean_neutrons(index, target, E_residual) ;
+   double fission_neutrons = N_incidents*total_fissions*FISSION_MEAN_NEUTRONS;
+   std::array<double,3> position = n.get_Position() ;
+
+
+   packet *= P_el ;
+   
+   /*
+    Simple convention: 1 refers to fission, 2 to n2n channel 
+   */
+   if (fission_neutrons >= 1) {
+        const unsigned int fission_reaction_index = 1 ; 
+        write_in_file(file, index, position, fission_neutrons, E_residual, FISSION_MEAN_NEUTRONS, fission_reaction_index ) ;
+   }
+
+   /* I will construct a function which returns the pair of energy of the two neutrons emitted in the n2n reaction */
+   int A = target.get_ithMassNumber(index)+1 ;
+   int Z = target.get_ithAtomicNumber(index) ;
+   double total_neutrons_from_N2N = N_incidents*total_n2n ;
+   Nucleus target_nucleus(Z, A) ; 
+   std::pair<double, double> N2N_Energies = pair_n2n_energy(n, target_nucleus, rng);
+   
+   const unsigned int N2N_reaction_index = 2 ;
+
+
+
+
+
 }

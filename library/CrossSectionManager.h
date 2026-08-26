@@ -29,11 +29,11 @@ class X_Sec_manager {
         void load_Data(){
             std::string path = "XSections/" ;
             std::array <std::string, 5> Elements = {
-                "Up_232Th_", "Up_233Th_", "Up_233Pa_", "Up_233U_", "Up_16o_"
+                "Up_16o_", "Up_232Th_", "Up_233Th_", "Up_233Pa_", "Up_233U_"
             } ;
             std::string ending = "_X_sections.txt" ;
-            std::array <std::string, 3> cases = {
-                "el", "fis", "abs"
+            std::array <std::string, 4> cases = {
+                "el", "fis", "abs", "n2n"
             } ;
             std::vector <std::string> files ;
 

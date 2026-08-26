@@ -1,0 +1,11 @@
+build/
+*.o
+.DS_Store
+.cache/
+.vscode/
+runcpp
+output.txt
+results/debugging
+results/delete_files
+results/printed_matrix
+results/run_*/

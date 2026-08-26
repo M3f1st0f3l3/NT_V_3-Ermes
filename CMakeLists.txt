@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(NT_V_2)
+project(NT_V_3_0)
 
 set(CMAKE_CXX_STANDARD 23)
 find_package(MPI REQUIRED)

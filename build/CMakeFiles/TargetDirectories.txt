@@ -1,4 +1,0 @@
-/Users/antoniocicchella/Programs/Codes/C++/NT_V_3_0/build/CMakeFiles/MyProject.dir
-/Users/antoniocicchella/Programs/Codes/C++/NT_V_3_0/build/CMakeFiles/MyProject2.dir
-/Users/antoniocicchella/Programs/Codes/C++/NT_V_3_0/build/CMakeFiles/edit_cache.dir
-/Users/antoniocicchella/Programs/Codes/C++/NT_V_3_0/build/CMakeFiles/rebuild_cache.dir

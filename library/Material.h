@@ -20,7 +20,11 @@ class Material
 
      void evaluate_density() ;
      void getDensity( double New_Nuclei_produced, double Exhausted_Nuclei, int index ) ;
-
+     Nucleus get_ithNuclei (int i) const ;
+     int get_ithNeutronNumber  (int i) const ;
+     int get_ithAtomicNumber  (int i) const ;
+     int get_ithMassNumber  (int i) const ;
+     size_t get_Size() const ;
 
 } ;
 

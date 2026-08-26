@@ -3,11 +3,10 @@
 #include <fstream>
 #include <cstdio>
 #include <sstream>
-#include <vector>
 
 int main(){
  
-	std::string name_file_to_read = "Iteration_data" ;
+	/*std::string name_file_to_read = "Iteration_data" ;
 	std::fstream file_to_read(name_file_to_read) ;
 	std::string line ;
 	size_t max_iteration ;
@@ -20,7 +19,7 @@ int main(){
 			max_iteration = dummy_1 - 1 ;
 		         
 	    }
-	}
+	}*/
 
   	 
   	remove("Positions/*");
@@ -72,10 +71,10 @@ int main(){
 	remove("Interval_Variation") ;
 	remove("mean_free_path") ;
 	remove("extracted_energies") ;
-	remove("Positions") ;
 	remove("production_rate_data") ;
 	remove("criticality_of_process") ;
 	remove("printed_matrix") ;
+	std::system("rm -rf Positions") ;
 
 	return 0;
 }

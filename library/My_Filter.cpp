@@ -11,10 +11,11 @@
 #include <string>
 //#include <NT_functions.h>
 //#include <NT_utility.h>
+#include "constants.h"
 #include "range.h"
 #include "My_Vector_Operations.h"
 
-#define PI acos(-1)
+// #define PI acos(-1)
 
 void write_file( const std::vector <double>& x, const std::vector <double>& y, const std::vector <double>& z, const std::vector <double>& index, const std::vector <double>& emitted_neutrons, const std::array <double, 5>& Position_Intervals, std::vector <double>& x_new,  double Neutrons_from_fissions, std::string& filename, size_t j ) {
 

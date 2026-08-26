@@ -7,6 +7,14 @@
 #include <cstdio>
 #include <iostream>
 
+enum isotopes {
+   O16 = 0,
+   Th232 = 1,
+   Th233 = 2,
+   Pa233 = 3,
+   U233 = 4
+};
+
 double Delta_lambda_productory( const std::vector<double>& lambda, size_t k, size_t m, size_t j ){
   double Delta = 1 ;
   if( m < j && j <= lambda.size() ){
@@ -102,10 +110,9 @@ void decay_chain( double* & Exhausted_Nuclei, double* & New_Nuclei_Produced, std
   Nuclei_beta_decay[0] = N_at_T( decay_constant, Initial_N, time, 0) ;
   Nuclei_beta_decay[1] = N_at_T( decay_constant, Initial_N, time, 1) ;
 
-  //std::cout << Nuclei_beta_decay[0] << " " << Nuclei_beta_decay[1] << std::endl ;
-  New_Nuclei_Produced[1] = Nuclei_beta_decay[0] ;
-  New_Nuclei_Produced[2] = Nuclei_beta_decay[1] ;
+  New_Nuclei_Produced[Th233] = Nuclei_beta_decay[0] ;
+  New_Nuclei_Produced[Pa233] = Nuclei_beta_decay[1] ;
 
-  New_Nuclei_Produced[3] = std::abs(Initial_N[0] + Initial_N[1] - Nuclei_beta_decay[1] - Nuclei_beta_decay[0]) ;
+  New_Nuclei_Produced[U233] = std::abs(Initial_N[0] + Initial_N[1] - Nuclei_beta_decay[1] - Nuclei_beta_decay[0]) ;
 
 }
