@@ -9,18 +9,6 @@
 #include <gsl/gsl_rng.h>
 
 
-void Fill_Mat( arma::mat & Matrice, std::array <std::string, 5>& elements, std::array <std::string, 4>& kind_of_reactions, std::string &directory, std::string &prefix, std::string &ending, double E_residual, gsl_rng* rng ) {
-    for (int i = 0; i < elements.size(); i++)
-    {
-        for (int j = 0; j < kind_of_reactions.size(); j++)
-        {
-            std::string filename = directory + prefix + elements[i] + kind_of_reactions[j] + ending; // NOLINT(*-inefficient-string-concatenation)
-            Matrice(i, j) = cross_section_from_file(filename, E_residual, rng);
-        }
-    }
-};
-
-
 void Fill_Array_by_Mat( arma::mat Matrice, std::array <double, 5>& Arr, size_t M, size_t N) {
      //Defining a function which fills arrays from matrices. In this particular case each array element is the sum of the rows elements of a matrix
 

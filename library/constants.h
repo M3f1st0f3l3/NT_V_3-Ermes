@@ -35,7 +35,21 @@ constexpr int shape = 1;
 constexpr double Th232_density = 11.724; // g/cm^3
 constexpr double O_2Th232_density = 9.7; // g/cm^3
 
-constexpr char directory[] = "Neutron-Yield/";
+constexpr size_t Number_of_Isotopes = 6;
+constexpr size_t packet_size = 2*Number_of_Isotopes + 1 ;
+
+
+constexpr double Th233_half_life_seconds =  21.83*60 ;
+constexpr double Pa233_half_life_seconds = 26.975*day_in_seconds ;  
+
+enum Isotopes_indexes {
+   O16 = 0,
+   Th232 = 1, 
+   Th233 = 2, 
+   Pa233 = 3,
+   U233 = 4,
+   Pa234
+};
 
 /*This set of function is made to give the run paerameters via .sh file. This has been made to automatize the run start when we have to execute different run at different parameters. In such a way its possible to make a set of runs */
 
@@ -93,6 +107,10 @@ inline double nt_particle_flux_per_cm2_s() {
 inline double nt_particles_per_second(double beam_area_cm2) {
   return nt_getenv_double("NT_PARTICLES_PER_SECOND",
                           nt_particle_flux_per_cm2_s() * beam_area_cm2);
+}
+
+inline int nt_run_index(){
+   return nt_getenv_int("NT_EXECUTION_INDEX", 0) ;
 }
 
 #endif

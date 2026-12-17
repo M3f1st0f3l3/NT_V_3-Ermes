@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -10,6 +11,7 @@
 #include <tuple>
 #include <CrossSectionManager.h>
 #include <DATA.h>
+#include <path.h>
 #include <gsl/gsl_rng.h>
 //Here i want to define some functions that do certain operations, like finding the maximum and minimum in a file and so on
 void find_Maximum(const std::string &Filename){
@@ -112,17 +114,17 @@ void find_Minimum(const std::string &Filename){
 
 }
 
-int ac_approx( double N ){
+uint64_t ac_approx( double N ){
 
   double round_N = round(N);
   double  output_N = 0.0 ;
   double decimals = N - round_N ;
   if ( decimals < 0.5 ) {
      output_N = round_N ; 
-     return output_N;
+     return (uint64_t) output_N;
      } else if ( decimals >= 0.5  ) {
       output_N = round_N + 1 ; 
-      return output_N ;
+      return (uint64_t) output_N ;
      }
 
   return 0; // NOLINT(*-narrowing-conversions)
@@ -166,26 +168,27 @@ void fill_vector_from_file (std::vector<std::tuple <double, double, double> >& d
 
 void fill_cases_file( std::vector<std::string>& files){
 
-  std::string path = "XSections/" ;
-  std::array <std::string, 5> Elements = {
-      "Up_16o_", "Up_232Th_", "Up_233Th_", "Up_233Pa_", "Up_233U_" 
-  } ;
-  std::string ending = "_X_sections.txt" ;
-  std::array <std::string, 4> cases = {
-    "el", "fis", "abs", "n2n"
-  } ;
-
-  for( size_t j = 0; j < Elements.size(); j++){
-      for( size_t i = 0; i < cases.size(); i++){
-          std::string complete_file = path + Elements[j] + cases[i] + ending ;
+  for( size_t j = 0; j < xsections_elements.size(); j++){
+      for( size_t i = 0; i < xsections_reactions.size(); i++){
+          std::string complete_file = std::string(xsections_directory) + xsections_filename_prefix + xsections_elements[j] + xsections_reactions[i] + xsections_filename_ending ;
           files.emplace_back(complete_file) ;
       }
   }
 }
 
-double cross_section_from_file( std::string &filename , double Energy_reference, gsl_rng* rng ){
+double positive_linear_interpolation(double &y_f, double &y_i, double &x_f, double &x_i, double &x){
 
-  int map_index = 0 ;
+  double delta_y = (y_f>y_i)? (y_f-y_i): -(y_f-y_i) ;
+  double delta_x = (x_f>x_i)? (x_f-x_i): -(x_f-x_i) ;
+  double m = delta_y/delta_x ;
+  double q = y_i + m*x_i ;
+  return m*x+q ;
+
+}
+
+double cross_section_from_file( std::string &filename , double Energy_reference, int &Index_fast_search, gsl_rng* rng ){
+
+  int map_index = -1 ;
   std::vector <std::string> files ;
   fill_cases_file(files) ;
   for( int i = 0; i < files.size() ; i++ ){
@@ -194,25 +197,74 @@ double cross_section_from_file( std::string &filename , double Energy_reference,
     }
   }
 
-  auto DATA_to_use = DATA.at(map_index) ;
+  if(map_index==-1){
+    std::cerr << "Error!, no cross section file found\n" ;
+    return 0.0 ;
+  }
+
+  const auto &DATA_to_use = X_SEC_DATA.at(map_index) ;
   double X_sect = -0.1 ;
 
-  for( size_t i = 0; i < DATA_to_use.size() - 1; i++){
+  if(Index_fast_search==0){
+    for( size_t i = 0; i < DATA_to_use.size() - 1; i++){
     size_t j = i+1 ;
     // Energy-Cross_section-error
     auto [E_i, sigma_i, delta_i] = DATA_to_use[i] ;
     auto [E_j, sigma_j, delta_j] = DATA_to_use[j] ;
     if( Energy_reference >= E_i && Energy_reference < E_j ){
       //I'm doing a linear interpolation, so sigma(E)=mE+q
-      double m, q, sigma, delta;
-      m = (sigma_j-sigma_i)/(E_j-E_i) ; // m=dy/dx
-      q = sigma_i - m*E_i ; // q = sigma_i - mE_i  = sigma_j - mE_j
-      sigma = m*Energy_reference + q ; 
+      double sigma, delta;
+      sigma = positive_linear_interpolation(sigma_j, sigma_i, E_j, E_i, Energy_reference) ;
       delta = (Energy_reference/std::abs(E_j-E_i))*std::sqrt(sigma_j*sigma_j*delta_i*delta_i + sigma_i*sigma_i*delta_j*delta_j) ;
+      Index_fast_search = i ;
       while( X_sect < 0.0 ){
         X_sect = ac_box_muller(sigma, delta, rng) ;
       }
+
       return X_sect ;
+    }
+   }
+  } 
+  if (Index_fast_search!=0){
+      auto [E_f, sigma_f, delta_f] = DATA_to_use[Index_fast_search] ;
+      if( Energy_reference >= E_f ){
+        for(size_t i = Index_fast_search; i < DATA_to_use.size()-1; i++ ){
+          size_t j = i+1 ; 
+          auto [E_i, sigma_i, delta_i] = DATA_to_use[i] ;
+          auto [E_j, sigma_j, delta_j] = DATA_to_use[j] ;
+          if( Energy_reference >= E_i && Energy_reference < E_j ){
+            //I'm doing a linear interpolation, so sigma(E)=mE+q
+            double sigma, delta;
+            sigma = positive_linear_interpolation(sigma_j, sigma_i, E_j, E_i, Energy_reference) ; 
+            delta = (Energy_reference/std::abs(E_j-E_i))*std::sqrt(sigma_j*sigma_j*delta_i*delta_i + sigma_i*sigma_i*delta_j*delta_j) ;
+            Index_fast_search = i ;
+            while( X_sect < 0.0 ){
+              X_sect = ac_box_muller(sigma, delta, rng) ;
+            }
+
+            return X_sect ;
+          }
+      }
+    }
+    if( Energy_reference < E_f ){
+      for( size_t i = Index_fast_search; i > 0 ; i--){
+          size_t j = i - 1 ;
+          auto [E_i, sigma_i, delta_i] = DATA_to_use[i] ;
+          auto [E_j, sigma_j, delta_j] = DATA_to_use[j] ;
+          if( Energy_reference > E_j && Energy_reference < E_i ){
+            //I'm doing a linear interpolation, so sigma(E)=mE+q
+            double sigma, delta;
+            sigma = positive_linear_interpolation(sigma_j, sigma_i, E_i, E_j, Energy_reference) ; 
+            delta = (Energy_reference/std::abs(E_j-E_i))*std::sqrt(sigma_j*sigma_j*delta_i*delta_i + sigma_i*sigma_i*delta_j*delta_j) ;
+            Index_fast_search = i ;
+            while( X_sect < 0.0 ){
+              X_sect = ac_box_muller(sigma, delta, rng) ;
+            }
+
+            return X_sect ;
+
+          }
+      }
     }
   }
   //Double check if the cross section is less than 0, but this should not happe

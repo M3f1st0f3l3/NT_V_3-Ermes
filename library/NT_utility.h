@@ -7,11 +7,12 @@ void find_Maximum( const std::string& Filename) ;
 
 void find_Minimum(const std::string& Filename) ;
 
-int ac_approx( double N ) ;
+uint64_t ac_approx( double N ) ;
 
 int random_in_range( double  N ) ;
 
-double cross_section_from_file( std::string &filename , double Energy_reference, gsl_rng* rng ) ;
+double cross_section_from_file(std::string &filename, double Energy_reference, int &Index_fast_search, gsl_rng *rng);
+
 
 bool even_or_odd( double number ) ;
 

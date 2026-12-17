@@ -3,7 +3,7 @@
 #define NEUTRON_YIELD_MANAGER_H
 
 #include <DATA.h>
-#include <constants.h>
+#include <path.h>
 
 #include <array>
 #include <fstream>
@@ -29,16 +29,11 @@ private:
     }
 
     void loadData() {
-        constexpr std::array<const char *, 5> files = {
-            "neutron_yield_16o_formatted",
-            "neutron_yield_232Th_formatted",
-            "neutron_yield_233Th_formatted",
-            "neutron_yield_233Pa_formatted",
-            "neutron_yield_233U_formatted"
-        };
-
-        for (std::size_t index = 0; index < files.size(); ++index) {
-            const std::string filename = std::string(directory) + files[index];
+        for (std::size_t index = 0; index < neutron_yield_elements.size(); ++index) {
+            const std::string filename = std::string(neutron_yield_directory) +
+                                         neutron_yield_filename_prefix +
+                                         neutron_yield_elements[index] +
+                                         neutron_yield_filename_ending;
             std::ifstream input(filename);
             if (!input.is_open()) {
                 std::cerr << "Error: unable to open neutron-yield file "

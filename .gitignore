@@ -1,11 +1,22 @@
-build/
-*.o
-.DS_Store
-.cache/
-.vscode/
-runcpp
-output.txt
-results/debugging
-results/delete_files
-results/printed_matrix
-results/run_*/
+# Ignore everything by default so only the library, empirical ENDF nuclear data,
+# and repository documentation are uploaded to GitHub.
+*
+
+# Repository documentation, license, and git ignore rules
+!/README.md
+!/LICENSE
+!/.gitignore
+
+# Core C++ neutron transport library (sources and headers only)
+!/library/
+!/library/*.h
+!/library/*.hpp
+!/library/*.cpp
+
+# Empirical ENDF cross-section tables for the ThO2 target isotopes
+!/XSections/
+!/XSections/Up_*_X_sections.txt
+
+# Empirical ENDF fission neutron-yield tables
+!/Neutron-Yield/
+!/Neutron-Yield/neutron_yield_*_formatted

@@ -10,6 +10,7 @@
 #include <string>
 #include <fstream>
 #include <sstream>
+#include <path.h>
 
 class X_Sec_manager {
     public: 
@@ -27,19 +28,11 @@ class X_Sec_manager {
             load_Data() ;
         }
         void load_Data(){
-            std::string path = "XSections/" ;
-            std::array <std::string, 5> Elements = {
-                "Up_16o_", "Up_232Th_", "Up_233Th_", "Up_233Pa_", "Up_233U_"
-            } ;
-            std::string ending = "_X_sections.txt" ;
-            std::array <std::string, 4> cases = {
-                "el", "fis", "abs", "n2n"
-            } ;
             std::vector <std::string> files ;
 
-            for( size_t j = 0; j < Elements.size(); j++){
-                for( size_t i = 0; i < cases.size(); i++){
-                    std::string complete_file = path + Elements[j] + cases[i] + ending ;
+            for( size_t j = 0; j < xsections_elements.size(); j++){
+                for( size_t i = 0; i < xsections_reactions.size(); i++){
+                    std::string complete_file = std::string(xsections_directory) + xsections_filename_prefix + xsections_elements[j] + xsections_reactions[i] + xsections_filename_ending ;
                     files.emplace_back(complete_file) ;
                 }
             }

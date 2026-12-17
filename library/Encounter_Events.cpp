@@ -3,7 +3,6 @@
 #include <array>
 #include <iomanip>
 #include "NT_functions.h"
-#include "NT_utility.h"
 #include "Encounter_Events.hpp"
 #include <Director_Cosines.h>
 #include <Neutron_Yield.h>
@@ -11,8 +10,8 @@
 #include <range.h>
 #include <gsl/gsl_rng.h>
 #include <print_in_file.h>
-#include <map>
 #include <Gamma.h>
+#include <Reaction_Counters.h>
 #include "constants.h"
 
 // #define primary 0
@@ -213,7 +212,7 @@ bool Geometry_Checking(double &N_leaked, double &fraction_of_N_incidents, const 
 }
 
 size_t select_index(double random, std::vector<double> Encounter_Intervals){
-    size_t index ;
+    size_t index = 0 ;
     size_t size = Encounter_Intervals.size();
     //From here on
     for (size_t i = 0; i < (size - 1); i++)
@@ -288,7 +287,6 @@ void Encounters_w(double &N_el, double &N_abs, double &N_fis, double &N_bank, do
 
     if (Neutrons_produced >= 1)
     {
-        size_t precision = 4 ;
         write_in_file(file, index, position, Neutrons_produced, E_residual, mean_neutrons ) ;
     }
 
@@ -324,7 +322,7 @@ This function should return probabilities of having various reactions, but it ha
 bool admissible_mass(const Material &target, const size_t &index){
 
     std::vector <std::pair<int, int> > mass_charge_numbers ={
-        {16,8}, {232, 90}, {233, 91}, {233, 92}
+        {16,8}, {232, 90}, {233,90}, {233, 91}, {233, 92}
     } ;
     
     size_t size = mass_charge_numbers.size() ;
@@ -347,15 +345,14 @@ std::vector<double> Probability_selection_from_target(const arma::mat Matrix, co
 
 };
 
-void transmute_target( double *&Exhausted_Nuclei, double *&New_Nuclei_Produced, const size_t &index, const Material &target, const double &absorbed_part ){
+void transmute_target( double *&New_Nuclei_Produced, const size_t &index, const Material &target, const double &absorbed_part ){
 
-    Exhausted_Nuclei[index] += absorbed_part ;
 
     int next_neutron_number = target.get_ithNeutronNumber(index) + 1 ;
     int next_mass_number = target.get_ithMassNumber(index) + 1 ;
-    for (size_t i = 0; i < index; ++i ){
-            int neutron_number = target.get_ithNeutronNumber(index) ;
-            int mass_number = target.get_ithMassNumber(index) ;
+    for (size_t i = 0; i < target.get_Size(); ++i ){
+            int neutron_number = target.get_ithNeutronNumber(i) ;
+            int mass_number = target.get_ithMassNumber(i) ;
             if (neutron_number == next_neutron_number && mass_number == next_mass_number)
         {
             New_Nuclei_Produced[i] += absorbed_part ;
@@ -378,14 +375,13 @@ double fission_mean_neutrons(const size_t &index, const Material &target, const 
 }
 
 
-
-void Encounter_w_V3(double &N_incidents, double &Fraction_of_N_incidents, double &packet, const Material &target, const arma::mat &Probability_Matrix, double *&Exhausted_Nuclei, double *&New_Nuclei_Produced, size_t index, double &E_residual, double &Energy, particle &n, std::ofstream &file, gsl_rng *rng) {
+void Encounters_w_V3(double &N_incidents, double &Fraction_of_N_incidents, double &packet, const Material &target, const arma::mat &Probability_Matrix, double *&Exhausted_Nuclei, double *&New_Nuclei_Produced, size_t index, double &E_residual, double &Energy, particle &n, std::vector<std::ofstream> &reaction_files, React_counts &N, gsl_rng *rng) {
 
     std::vector<double> current_Probabilities = Probability_selection_from_target(Probability_Matrix, target, index) ;
 
     double P_el = current_Probabilities[0]; 
-    double P_abs = current_Probabilities[1];
-    double P_fis = current_Probabilities[2];
+    double P_fis = current_Probabilities[1];
+    double P_abs = current_Probabilities[2];
     double P_n2n = current_Probabilities[3];
 
     double total_captured = packet*(P_abs+P_fis+P_n2n) ;
@@ -393,7 +389,7 @@ void Encounter_w_V3(double &N_incidents, double &Fraction_of_N_incidents, double
     double total_fissions = packet*P_fis ;
     double total_n2n = packet*P_n2n ;
 
-    Fraction_of_N_incidents += N_incidents*total_absorbed ;
+    Fraction_of_N_incidents += N_incidents*total_captured ;
 
     /*
     Here i will use the function admissable mass to upgrade only certains exhausted nuclei, while updating target consistency.
@@ -401,35 +397,56 @@ void Encounter_w_V3(double &N_incidents, double &Fraction_of_N_incidents, double
     */
    if(admissible_mass(target, index)){
         double absorbed_part = N_incidents*total_absorbed ;
-        transmute_target( Exhausted_Nuclei, New_Nuclei_Produced, index, target, absorbed_part) ;
+        N.N_abs += absorbed_part ;
+        transmute_target( New_Nuclei_Produced, index, target, absorbed_part) ;
    }
 
    double FISSION_MEAN_NEUTRONS = fission_mean_neutrons(index, target, E_residual) ;
+   N.N_fis += N_incidents*total_fissions ; 
    double fission_neutrons = N_incidents*total_fissions*FISSION_MEAN_NEUTRONS;
    std::array<double,3> position = n.get_Position() ;
 
-
    packet *= P_el ;
+   N.N_el += packet * N_incidents ;
    
    /*
     Simple convention: 1 refers to fission, 2 to n2n channel 
    */
    if (fission_neutrons >= 1) {
         const unsigned int fission_reaction_index = 1 ; 
-        write_in_file(file, index, position, fission_neutrons, E_residual, FISSION_MEAN_NEUTRONS, fission_reaction_index ) ;
+        write_in_file(reaction_files[0], index, position, fission_neutrons, E_residual, FISSION_MEAN_NEUTRONS, fission_reaction_index ) ;
    }
 
    /* I will construct a function which returns the pair of energy of the two neutrons emitted in the n2n reaction */
    int A = target.get_ithMassNumber(index)+1 ;
    int Z = target.get_ithAtomicNumber(index) ;
    double total_neutrons_from_N2N = N_incidents*total_n2n ;
+   N.N_n2n += total_neutrons_from_N2N ;
    Nucleus target_nucleus(Z, A) ; 
-   std::pair<double, double> N2N_Energies = pair_n2n_energy(n, target_nucleus, rng);
+ 
    
    const unsigned int N2N_reaction_index = 2 ;
+   if(total_neutrons_from_N2N >= 1 ){
+        std::pair<double, double> N2N_Energies = pair_n2n_energy(n, target_nucleus, rng);
+        write_in_file(reaction_files[1], index, position, total_neutrons_from_N2N, N2N_Energies, N2N_reaction_index);
+    }
 
+   Exhausted_Nuclei[index] += N_incidents*total_captured ;
+   
 
+    if ( packet > 0.001 )
+    {
 
-
+        n.get_random_direction(rng) ;
+        double E_n = n.get_Energy() ;
+        if (E_n > 0.025)
+        {
+            n.Energy_after_collision(target.get_ithMassNumber(index)) ;
+            E_residual = n.get_Energy() ;
+        }
+    } else {
+	    Fraction_of_N_incidents = N_incidents ;
+	    packet = 0.0 ;
+    }
 
 }

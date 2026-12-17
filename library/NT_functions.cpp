@@ -265,6 +265,9 @@ void fill_matrix(std::string &filename, double **a, int rows, int columns)
       ss >> a[i][j];
     }
     i++;
+
+    if(i>rows) break;
+    
   }
   inputFile.close();
 }

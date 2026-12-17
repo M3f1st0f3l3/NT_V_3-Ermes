@@ -3,9 +3,10 @@
 #include <fstream>
 #include <string>
 #include <iomanip>
+#include "path.h"
 
 void core_printing (std::ofstream& file, std::string& filename ){
-    std::string directory_of_printing = "results/" ;
+    std::string directory_of_printing = results_directory ;
     std::string FILE = directory_of_printing + filename ;
     file.open( FILE, std::ios::app ) ;
     if( !file ){

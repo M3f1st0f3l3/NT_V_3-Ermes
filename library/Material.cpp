@@ -31,7 +31,7 @@ void Material::getDensity( double New_Nuclei_produced, double Exhausted_Nuclei, 
 
     // I'm looking for a function that modifies the density for each reaction that occurs
 
-    if (New_Nuclei_produced > 1 | Exhausted_Nuclei > 1)
+    if (New_Nuclei_produced > 0 || Exhausted_Nuclei > 0)
     {
 
         density[index] += (New_Nuclei_produced - Exhausted_Nuclei) / volume;

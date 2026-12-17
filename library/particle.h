@@ -5,9 +5,11 @@
 
 #include <array>
 #include <cmath>
+#include <Director_Cosines.h>
 
 class particle {
 private:
+    size_t dimension_of_motion = 3 ;
     double Mass;
     /* here we refer to the kinetic energy of the particle */
     double Initial_energy;
@@ -28,19 +30,20 @@ public:
     {
         Energy = initial_energy ;
         if (Energy < 0) throw("Error, not physycal energy") ;
-        if (Energy > 0) Velocity = std::sqrt(2*Energy/mass) ;
+        if (Energy >= 0) Velocity = std::sqrt(2*Energy/mass) ;
         for (size_t i = 0; i < Director_Cosines.size(); i++) Vec_Velocity[i] = Velocity*Director_Cosines[i];
         Position = Initial_Position ;
         Director_Cosines = Initial_Director_Cosines ;
     } ;
-     particle(double mass, double initial_energy, std::array <double, 3> position, std::array <double, 3> director_cosines, double e_charge) : Mass(mass), Initial_energy(initial_energy), Initial_Position(position), Director_Cosines(director_cosines), charge(e_charge) 
+     particle(double mass, double initial_energy, std::array <double, 3> position, std::array <double, 3> director_cosines, double e_charge) : Mass(mass), Initial_energy(initial_energy), Initial_Position(position), Initial_Director_Cosines(director_cosines), charge(e_charge) 
     {
         Energy = initial_energy ;
         if (Energy < 0) throw("Error, not physycal energy") ;
-        if (Energy > 0) Velocity = std::sqrt(2*Energy/mass) ;
+        if (Energy >= 0) Velocity = std::sqrt(2*Energy/mass) ;
         for (size_t i = 0; i < Director_Cosines.size(); i++) Vec_Velocity[i] = Velocity*Director_Cosines[i];
         Position = Initial_Position ;
         Director_Cosines = Initial_Director_Cosines ;
+
     } ;
 
 
@@ -49,6 +52,7 @@ public:
     double get_Velocity() ;
     double get_Mass() ;
     double Energy_after_collision(int Target_Atomic_Mass) ;
+    double get_length() ;
     std::array <double, 3> get_Vec_Velocity();
     std::array<double,3> get_Position();
     std::array<double, 3> get_Initial_Position();
@@ -72,6 +76,9 @@ public:
     void update_Velocity(double &new_Velocity);
     void update_Director_Cosines( const std::array<double, 3> &new_director_cosinse) ;
     void reset_Director_Cosines() ;
+    void get_random_direction(gsl_rng *rng) ;
+
+    void reset_Initial_Conditions() ;
     
     
 

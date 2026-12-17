@@ -6,29 +6,55 @@
 #include <vector>
 #include <functional>
 #include "criticality.h"
+#include "path.h"
 
 double N_prod( int& Iteration, int& degree ) {
     double N = 0.0 ;
-    std::string directory = "results/" ;
-    std::string file_prefix = directory + "Positions/Position_of_fissions_" ;
+    std::string file_prefix = std::string(positions_directory) + fission_positions_filename_prefix ;
     std::vector <std::string> files ;
     
     for( size_t j = 0; j < degree; j++ ){
         std::string dummy = file_prefix + std::to_string(Iteration) + "_" + std::to_string(j) ;
         files.emplace_back(dummy);
     }
-
+    
+   if(files.size()!=0){
     for( auto i : files ){
         std::ifstream file_to_read( i ) ;
         std::string line ;
         while( std::getline(file_to_read, line) ){
             std::stringstream ss(line) ;
-            double dummy[6] ;
-            if( ss >> dummy[0] >> dummy[1] >> dummy[2] >> dummy[3] >> dummy[4] >> dummy[5] ) {
-                N += dummy[3] ;
+            double dummy[8] ;
+            if( ss >> dummy[0] >> dummy[1] >> dummy[2] >> dummy[3] >> dummy[4] >> dummy[5] >> dummy[6] >> dummy[7] ) {
+                N += 2*dummy[3] ;
             }
         }
     }
+   }
+
+   files.clear() ;
+   file_prefix.clear() ;
+   file_prefix = std::string(positions_directory) + n2n_positions_filename_prefix ;
+   for( size_t j = 0; j < degree ; j++ ){
+      std::string dummy  = file_prefix + std::to_string(Iteration) + "_" + std::to_string(j) ;
+      files.emplace_back(dummy) ;
+   }
+   if(files.size()!=0){
+      for( auto i : files ){
+         std::ifstream file_to_read( i ) ;
+         std::string line ;
+         while( std::getline(file_to_read, line)){
+            std::stringstream ss(line) ;
+            double dummy[7] ;
+            if( ss >> dummy[0] >> dummy[1] >> dummy[2] >> dummy[3] >> dummy[4] >> dummy[5] >> dummy[6] >> dummy[6] ){
+               N += 2*dummy[3] ;
+            }
+         }
+      
+      }
+   }
+
+    
     return N ;
 }
 
@@ -59,13 +85,13 @@ double criticality( int& Iteration, int& degree, double& N_incidtents ) {
         upper_limit = minimum() ;
     }
 
-    if( degree < 1 ){
-        critic = 0.0 ;
-    } else if( degree == 1 ){
-        critic = production_rate ;
-    } else if ( degree > 1 ){
-        critic = Newton(lower_limit, upper_limit, polynomial, derivative ) ;
-    }
+    if( degree == 1 ){
+       return  critic = production_rate ;
+    } else if ( degree > 1 || production_rate < degree ){
+        return critic = Newton(lower_limit, upper_limit, polynomial, derivative ) ;
+    } else if ( degree > 1 || production_rate > degree ){
+      return production_rate/(1+production_rate) ;
+   }
 
     return critic ;
 }
