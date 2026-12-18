@@ -20,3 +20,6 @@
 # Empirical ENDF fission neutron-yield tables
 !/Neutron-Yield/
 !/Neutron-Yield/neutron_yield_*_formatted
+
+# Citation file
+!/Citation.cff

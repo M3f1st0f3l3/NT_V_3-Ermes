@@ -737,6 +737,11 @@ RUN_START=10 BUILD_JOBS=8 ./run_parameter_sweep.sh
 
 ---
 
+## Acknowledgments
+
+
+This code was originally developed as part of the author's Master's thesis. The author acknowledges Prof. [Cognome] for the academic supervision during the thesis work and for the discussions and validation of the physical results.
+
 ## License
 
 This library is released under the [MIT License](LICENSE).  
